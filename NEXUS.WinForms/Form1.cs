@@ -1,4 +1,5 @@
 using Misión_2_Nexus_V2._0;
+
 namespace NEXUS.WinForms
 {
     public partial class Form1 : Form
@@ -45,6 +46,22 @@ namespace NEXUS.WinForms
                 var bd = new ConexionBD();
                 int id = bd.GuardarPartida(nombre, 1, 100, "En curso");
                 MessageBox.Show($"Partida guardada con ID: {id}", "NEXUS");
+
+                var partidaCreada = bd.ObtenerPartidaPorId(id) ?? new PartidaGuardada
+                {
+                    IdPartida = id,
+                    NombreJugador = nombre,
+                    Nivel = 1,
+                    Puntuacion = 100,
+                    EstadoActual = "En curso"
+                };
+
+                Hide();
+                using (var formJuego = new FormJuego(partidaCreada))
+                {
+                    formJuego.ShowDialog(this);
+                }
+                Show();
             }
             catch (Exception ex)
             {
