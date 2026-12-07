@@ -348,4 +348,11 @@ public partial class FormJuego : Form
         catch (Exception ex) { MessageBox.Show("Error al guardar:\n" + ex.Message, "NEXUS"); }
         _escena.Focus();
     }
+
+    // El archivo Designer aún conserva los eventos del formulario anterior.
+    // Se mantienen estos métodos para que el proyecto compile mientras el
+    // prototipo usa su propio panel de juego.
+    private void btnExplorar_Click(object? sender, EventArgs e) => _escena.Focus();
+    private void btnGuardar_Click(object? sender, EventArgs e) => GuardarPartida();
+    private void btnVolver_Click(object? sender, EventArgs e) => Close();
 }
