@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="NEXUS.Game/NEXUS.Game.csproj" />
-  <Project Path="NEXUS.Windows/NEXUS.Windows.csproj" DefaultStartup="true" />
-</Solution>
