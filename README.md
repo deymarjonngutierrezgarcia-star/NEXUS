@@ -1,40 +1,40 @@
 # NEXUS: El Umbral de Fuego
 
-El videojuego principal de este repositorio es una aventura **2D de acción y plataformas para Windows**, desarrollada en C# con Windows Forms.
+Juego 2D de acción y exploración para Windows, desarrollado en C# con Windows Forms. La versión jugable principal vive en `Misión 2 Nexus V2.0/`; la solución de la raíz abre ese juego directamente.
 
-## Abrir el juego en Visual Studio
+## Clonar, abrir y jugar
 
-Abre [`NEXUS.slnx`](NEXUS.slnx) en Visual Studio. Esta solución abre directamente el juego 2D y lo establece como proyecto de inicio. Así el docente puede explorar sus archivos C# desde el Explorador de soluciones y ejecutarlo con **Iniciar** (triángulo verde) o `F5`.
-
-1. Clona este repositorio desde GitHub.
-2. En Visual Studio elige **Archivo → Abrir → Proyecto o solución** y selecciona `NEXUS.slnx` en la carpeta clonada.
+1. En Visual Studio 2022, selecciona **Clonar un repositorio** y pega la URL de este repositorio.
+2. Cuando termine la clonación, abre el archivo **`NEXUS.slnx`** que está en la carpeta raíz del repositorio.
 3. Espera a que Visual Studio restaure los paquetes NuGet.
-4. Pulsa **F5** para iniciar con depuración o **Ctrl+F5** para iniciar sin depuración.
+4. Pulsa **F5** o el botón verde **Iniciar**. `Misión 2 Nexus V2.0` está configurado como proyecto de inicio.
 
-El proyecto principal es [`NEXUS-2D/NEXUS-2D.csproj`](NEXUS-2D/NEXUS-2D.csproj). La lógica, interfaz, controles, niveles, robots, jefes, habilidades, audio y persistencia del juego están implementados en archivos C# dentro de `NEXUS-2D/src/`. Los archivos de imagen e icono son recursos visuales, no código del juego.
-
-Guía completa: [NEXUS-2D/README.md](NEXUS-2D/README.md).
-
-## Contenido del juego
-
-- Tres robots seleccionables: Bastión, Fulgor y Vértice, con armas y habilidades diferentes.
-- Tres sectores: Puerto del Umbral, Bastión en Llamas y Fosa Nocturna.
-- Tres bestias jefes: Abisario, Brasa Roja y Nocturna.
-- Plataformas, enemigos, trampas, cristales, checkpoints, portales, combate y progreso guardado.
-- Portada animada y música original generada en C#; **M** activa o silencia la música.
-- SQL Server es opcional; si no está disponible, las partidas se guardan localmente.
-
-## Ejecutar
-
-Requiere Windows y .NET 10 SDK (incluido en Visual Studio 2022 con desarrollo de escritorio .NET). Desde la raíz:
+También se puede ejecutar desde PowerShell, con .NET 10 SDK instalado:
 
 ```powershell
-dotnet run --project .\NEXUS-2D\NEXUS-2D.csproj
+dotnet run --project ".\Misión 2 Nexus V2.0\Misión 2 Nexus V2.0.csproj"
 ```
 
-## Organización del repositorio
+## Juego y controles
 
-- `NEXUS-2D/`: juego 2D principal.
-- `NEXUS-Stride/`: prototipo 3D anterior, conservado en el mismo repositorio.
-- `NEXUS.WinForms/` y `Misión 2 Nexus V2.0/`: proyectos académicos existentes.
-- `sql/` y `docs/`: scripts y documentación histórica del proyecto.
+El proyecto incluye una portada animada, selección de tres robots, tres zonas de campaña y tres bestias jefes enfrentadas una tras otra, plataformas, portales, armas, habilidades, ataques de fuego y garras, barras de vida, pausa, ajustes y guardado local. La interfaz, el juego, las animaciones y la lógica están implementados en C#; los archivos `.ogg` son las pistas de música del juego.
+
+| Acción | Teclas |
+| --- | --- |
+| Mover y explorar | A/D o flechas |
+| Saltar | Espacio, W o flecha arriba |
+| Ataque principal | J o X |
+| Técnica especial | K o C |
+| Escudo | L o Mayús |
+| Recuperar energía | E o F |
+| Pausar o volver | Esc |
+
+La música se puede escoger o silenciar en **Ajustes / Música** y su selección se conserva para la siguiente sesión. Créditos y licencias de las pistas: [`Misión 2 Nexus V2.0/Assets/Music/ATTRIBUTION.md`](<Misión 2 Nexus V2.0/Assets/Music/ATTRIBUTION.md>).
+
+## Organización
+
+- `Misión 2 Nexus V2.0/`: juego 2D activo, código C#, música y guía de ejecución.
+- `NEXUS-2D/`, `NEXUS-Stride/` y `NEXUS.WinForms/`: prototipos y trabajos previos conservados como referencia; no son proyectos de inicio y no se cargan en `NEXUS.slnx`.
+- `docs/` y `sql/`: documentación y materiales académicos previos.
+
+Para ver el código del juego, abre el proyecto `Misión 2 Nexus V2.0` en el Explorador de soluciones de Visual Studio.
