@@ -1,69 +1,40 @@
-# NEXUS - Sistema de Gestión y Expediciones Multidimensionales
+# NEXUS: El Umbral de Fuego
 
-## 📋 Descripción del Proyecto
-**NEXUS** es una aplicación de escritorio desarrollada en **C# con Windows Forms y SQL Server**, concebida como un videojuego de estrategia, gestión y exploración de realidades. El proyecto evoluciona desde una arquitectura basada en consola (Hito 3) hacia una interfaz gráfica orientada a objetos, con persistencia de datos en SQL Server.
+El videojuego principal de este repositorio es una aventura **2D de acción y plataformas para Windows**, desarrollada en C# con Windows Forms.
 
----
+## Abrir el juego en Visual Studio
 
-## 🚀 Funcionalidades Implementadas
-* **Gestión de Exploradores:** creación de exploradores con validación de datos (por ejemplo, el nombre no puede estar vacío).
-* **Guardado de partidas:** las partidas se almacenan en SQL Server.
-* **Recuperación de partidas:** al cerrar y volver a abrir NEXUS, las partidas siguen disponibles en el Explorador.
-* **Manejo de errores de conexión:** si no hay conexión con SQL Server, el juego muestra un mensaje claro en lugar de cerrarse.
+Abre [`NEXUS.slnx`](NEXUS.slnx) en Visual Studio. Esta solución abre directamente el juego 2D y lo establece como proyecto de inicio. Así el docente puede explorar sus archivos C# desde el Explorador de soluciones y ejecutarlo con **Iniciar** (triángulo verde) o `F5`.
 
----
+1. Clona este repositorio desde GitHub.
+2. En Visual Studio elige **Archivo → Abrir → Proyecto o solución** y selecciona `NEXUS.slnx` en la carpeta clonada.
+3. Espera a que Visual Studio restaure los paquetes NuGet.
+4. Pulsa **F5** para iniciar con depuración o **Ctrl+F5** para iniciar sin depuración.
 
-## 🛠️ Tecnologías y Arquitectura
-* **Lenguaje:** C# (.NET / Windows Forms)
-* **Base de datos:** Microsoft SQL Server (ADO.NET)
-* **Arquitectura:** por capas (Presentación - UI, Lógica de Negocio, Acceso a Datos)
+El proyecto principal es [`NEXUS-2D/NEXUS-2D.csproj`](NEXUS-2D/NEXUS-2D.csproj). La lógica, interfaz, controles, niveles, robots, jefes, habilidades, audio y persistencia del juego están implementados en archivos C# dentro de `NEXUS-2D/src/`. Los archivos de imagen e icono son recursos visuales, no código del juego.
 
----
+Guía completa: [NEXUS-2D/README.md](NEXUS-2D/README.md).
 
-## 📦 Requisitos
-* Windows 10 u 11
-* Visual Studio 2022 con la carga de trabajo **Desarrollo de escritorio con .NET**
-* SQL Server Express (o cualquier instancia de SQL Server) y SQL Server Management Studio (SSMS)
+## Contenido del juego
 
----
+- Tres robots seleccionables: Bastión, Fulgor y Vértice, con armas y habilidades diferentes.
+- Tres sectores: Puerto del Umbral, Bastión en Llamas y Fosa Nocturna.
+- Tres bestias jefes: Abisario, Brasa Roja y Nocturna.
+- Plataformas, enemigos, trampas, cristales, checkpoints, portales, combate y progreso guardado.
+- Portada animada y música original generada en C#; **M** activa o silencia la música.
+- SQL Server es opcional; si no está disponible, las partidas se guardan localmente.
 
-## ⚙️ Cómo Ejecutar el Proyecto
-1. Clona el repositorio desde Visual Studio (**Clonar un repositorio**) en una carpeta nueva.
-2. Abre SSMS, conéctate a tu instancia de SQL Server y ejecuta **en este orden** los scripts de la carpeta `sql/`:
-   1. `01_crear_base.sql` (crea la base de datos NexusDB)
-   2. `02_crear_tablas.sql` (crea las tablas y datos iniciales)
-3. Abre la solución en Visual Studio.
-4. Ajusta la cadena de conexión en `App.config` con el nombre de **tu** servidor. Ejemplo:
-   ```xml
-   Server=.\SQLEXPRESS;Database=NexusDB;Trusted_Connection=True;
-   ```
-   Cambia `.\SQLEXPRESS` por el nombre de tu instancia (se ve en SSMS al conectarte).
-5. Compila y ejecuta con `F5`.
+## Ejecutar
 
----
+Requiere Windows y .NET 10 SDK (incluido en Visual Studio 2022 con desarrollo de escritorio .NET). Desde la raíz:
 
-## 🎮 Cómo Jugar
-1. Escribe el nombre de tu explorador y crea la partida.
-2. Guarda la partida.
-3. Cierra NEXUS con **Salir** y vuelve a abrirlo.
-4. Entra a **Explorador** para ver tus partidas guardadas.
+```powershell
+dotnet run --project .\NEXUS-2D\NEXUS-2D.csproj
+```
 
----
+## Organización del repositorio
 
-## 🧪 Evidencias de Pruebas
-| Prueba | Captura |
-|---|---|
-| Validación de nombre vacío | ![Nombre vacío](docs/evidencias/01_nombre_vacio.png) |
-| Guardar partida | ![Guardar](docs/evidencias/02_guardar.png) |
-| Recuperar partidas | ![Recuperar](docs/evidencias/03_recuperar.png) |
-| Persistencia tras cerrar y abrir | ![Persistencia](docs/evidencias/04_persistencia.png) |
-
----
-
-## 📁 Documentación del Proyecto
-Toda la documentación técnica, de diseño y arquitectura está en la carpeta [docs/](docs/):
-* [Diseño del Juego](docs/diseno-del-juego.md)
-* [Arquitectura Actual (H3)](docs/arquitectura-actual.md)
-* [Arquitectura Propuesta](docs/arquitectura-propuesta.md)
-* [Modelo de Datos Propuesto](docs/modelo-de-datos-propuesto.md)
-* [Análisis Técnico](docs/analisis-tecnico.md)
+- `NEXUS-2D/`: juego 2D principal.
+- `NEXUS-Stride/`: prototipo 3D anterior, conservado en el mismo repositorio.
+- `NEXUS.WinForms/` y `Misión 2 Nexus V2.0/`: proyectos académicos existentes.
+- `sql/` y `docs/`: scripts y documentación histórica del proyecto.
