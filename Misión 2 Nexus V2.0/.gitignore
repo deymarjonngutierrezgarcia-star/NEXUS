@@ -1,0 +1,6 @@
+# Local NuGet cache and generated verification/publish outputs
+.nuget/
+artifacts/
+
+# Local backup copies kept by the editor
+*.pre-codex
