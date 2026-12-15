@@ -47,7 +47,7 @@ La música se selecciona o silencia en **Ajustes / Música**. Los créditos y li
 - Presentación de defensa: [NEXUS_Pitch_Tecnico.pptx](entregas/NEXUS_Pitch_Tecnico.pptx)
 - Evidencias de prueba: [selección de robot](evidencias/02_seleccion_robot.png), [aviso de SQL pendiente](evidencias/03_sql_schema_pendiente.png) y [partida](evidencias/04_partida_muelle.png).
 
-**Estado de publicación:** el GitHub Release `v1.0.0` existente es anterior a esta versión 2D y no debe usarse como descarga final. El candidato auto-contenido se conserva localmente como `entregas/NEXUS-Windows-v1.0.0-rc1.zip`; aún no se publica como estable porque falta validar el guardado SQL de extremo a extremo y probarlo en una instalación limpia. El informe QA detalla esos bloqueos.
+**Estado de publicación:** el GitHub Release `v1.0.0` existente es anterior a esta versión 2D y no debe usarse como descarga. El paquete actual está publicado como [pre-lanzamiento `v1.0.0-rc1`](https://github.com/deymarjonngutierrezgarcia-star/NEXUS/releases/tag/v1.0.0-rc1). Permite jugar en modo local. No es una versión estable: faltan validar el guardado SQL de extremo a extremo y probar el ZIP en una instalación limpia. El informe QA detalla esos bloqueos.
 
 ## Estructura
 
