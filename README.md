@@ -38,6 +38,7 @@ La música se selecciona o silencia en **Ajustes / Música**. Los créditos y li
 
 ## Documentación y entregables
 
+- [Engineering Review](ENGINEERING_REVIEW.md)
 - [Manual de usuario](docs/USUARIO.md)
 - [Manual técnico y despliegue](docs/TECNICO_DESPLIEGUE.md)
 - [Informe QA y aceptación](docs/QA_ACEPTACION.md)
