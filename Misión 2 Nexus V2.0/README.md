@@ -6,6 +6,12 @@ Juego 2D para Windows hecho en C# con Windows Forms. La portada, robots, bestias
 
 La solución raíz `NEXUS.slnx` abre este proyecto como inicio predeterminado. También puedes abrir `Misión 2 Nexus V2.0.slnx` desde esta carpeta. En Visual Studio 2022, espera a que se restauren los paquetes NuGet y pulsa **F5** o **Iniciar**. Requiere el SDK de .NET 10.
 
+## Guardado con SQL Server
+
+Para habilitar perfiles y campañas guardadas, inicia SQL Server y ejecuta en SQL Server Management Studio, en este orden, `../sql/01_crear_base.sql` y `../sql/02_crear_tablas.sql` desde la raíz del repositorio. La instancia predeterminada es `localhost\SQLEXPRESS` con autenticación de Windows. Configura `NEXUS_SQLSERVER` si la instancia tiene otro nombre. La documentación completa está en [`docs/NEXUS_Operacion_Memoria_SQL.md`](../docs/NEXUS_Operacion_Memoria_SQL.md).
+
+El juego sigue iniciando si SQL Server no está disponible y conserva un guardado local de respaldo. Para demostrar persistencia SQL, asegúrate de conectar una instancia real antes de crear la campaña.
+
 Desde PowerShell, estando en la carpeta raíz del repositorio:
 
 ```powershell
@@ -29,3 +35,4 @@ Los menús se controlan con el ratón. Hay tres robots seleccionables, campaña 
 ## Música
 
 En **Ajustes / Música** se elige una de las tres pistas; la selección cambia al instante, continúa entre portada y partida y se guarda para la siguiente sesión. También se puede silenciar. Créditos y licencias: [`Assets/Music/ATTRIBUTION.md`](Assets/Music/ATTRIBUTION.md).
+

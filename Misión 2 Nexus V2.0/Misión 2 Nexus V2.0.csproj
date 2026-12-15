@@ -12,6 +12,8 @@
   <ItemGroup>
     <PackageReference Include="NAudio.Vorbis" Version="3.0.0" />
     <PackageReference Include="NAudio.WinMM" Version="3.0.1" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
     <Content Include="Assets\Music\*.ogg" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
+
