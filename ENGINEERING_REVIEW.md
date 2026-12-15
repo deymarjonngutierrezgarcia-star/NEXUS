@@ -5,6 +5,25 @@
 **Fecha de revisión:** 15 de diciembre de 2026  
 **Repositorio revisado:** [`deymarjonngutierrezgarcia-star/NEXUS`](https://github.com/deymarjonngutierrezgarcia-star/NEXUS), rama `main`  
 **Alcance:** esta revisión cubre únicamente NEXUS, conforme a la indicación del docente. No cubre el proyecto semestral grupal.
+**Enlace directo para registrar en Moodle:** [ENGINEERING_REVIEW.md — NEXUS](https://github.com/deymarjonngutierrezgarcia-star/NEXUS/blob/main/ENGINEERING_REVIEW.md).
+
+
+### Registro de pruebas y evidencias
+
+Los resultados siguientes se transcriben del [informe QA y aceptación](https://github.com/deymarjonngutierrezgarcia-star/NEXUS/blob/main/docs/QA_ACEPTACION.md) y de las evidencias guardadas en el repositorio. Son pruebas realmente registradas; los estados pendientes no se consideran aprobados.
+
+| ID | Prueba realizada | Resultado observado | Estado | Evidencia |
+| --- | --- | --- | --- | --- |
+| BLD-01 | Compilar el proyecto en configuración Release | Compilación correcta, 0 errores; quedó una advertencia `NU1900` al consultar metadatos de vulnerabilidad de NuGet por acceso denegado. | Pasa con advertencia | [Informe QA](https://github.com/deymarjonngutierrezgarcia-star/NEXUS/blob/main/docs/QA_ACEPTACION.md) |
+| UI-01 | Iniciar la aplicación y recorrer el menú | Se abrió la aplicación y se mostraron el menú, las zonas y las opciones. | Pasa | [Informe QA](https://github.com/deymarjonngutierrezgarcia-star/NEXUS/blob/main/docs/QA_ACEPTACION.md) |
+| UI-02 | Seleccionar robot e iniciar campaña | Se observó la selección de Bastión y el inicio de una campaña. | Pasa en prueba de humo | [Captura de selección](https://github.com/deymarjonngutierrezgarcia-star/NEXUS/blob/main/evidencias/02_seleccion_robot.png) |
+| GAME-01 | Abrir la primera zona y revisar escena/HUD | Se mostró Muelle de Kairo, el personaje y el HUD de la partida. La captura demuestra esa pantalla, no todas las mecánicas de combate. | Pasa en prueba de humo | [Captura de partida](https://github.com/deymarjonngutierrezgarcia-star/NEXUS/blob/main/evidencias/04_partida_muelle.png) |
+| SQL-01 | Crear o consultar el perfil en SQL Server | La aplicación mostró `Invalid object name 'dbo.Profiles'`; la integración no quedó validada en la instancia disponible. | Bloqueada | [Captura del error SQL](https://github.com/deymarjonngutierrezgarcia-star/NEXUS/blob/main/evidencias/03_sql_schema_pendiente.png) |
+| SAVE-01 | Continuar después del fallo de SQL | La partida pudo abrirse en modo local. Este respaldo conserva metadatos básicos y no demuestra que se restaure el estado exacto de una partida. | Pasa solo en modo local | [Informe QA](https://github.com/deymarjonngutierrezgarcia-star/NEXUS/blob/main/docs/QA_ACEPTACION.md) |
+| SQL-02 | Guardar campaña, cerrar, volver a abrir y comparar el estado recuperado desde SQL | No se ejecutó: primero se debe aplicar el esquema a la instancia usada por la aplicación y confirmar la conexión. | Pendiente; no validada | [Scripts SQL](https://github.com/deymarjonngutierrezgarcia-star/NEXUS/tree/main/sql) |
+| REL-01 | Instalar y ejecutar el paquete en un Windows limpio | No se probó en un equipo limpio. | Pendiente | [Informe QA](https://github.com/deymarjonngutierrezgarcia-star/NEXUS/blob/main/docs/QA_ACEPTACION.md) |
+
+**Conclusión de pruebas:** la compilación, el arranque, la selección del robot y la visualización de una partida tienen evidencia registrada. La persistencia SQL de extremo a extremo y la instalación en un Windows limpio siguen pendientes; el proyecto debe presentarse con esos límites explícitos.
 
 > Esta revisión distingue lo que está implementado en el código de lo que se comprobó en ejecución. La presencia de una operación SQL en el código no demuestra por sí sola que funcione contra una instancia configurada.
 
