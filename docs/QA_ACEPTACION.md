@@ -1,6 +1,6 @@
 # QA & Acceptance Report — NEXUS
 
-**Versión revisada:** candidato local de `codex/hito4-persistencia` basado en `origin/main`
+**Versión revisada:** pre-lanzamiento `v1.0.0-rc1` publicado desde la rama `main`
 
 **Fecha de revisión:** 15/12/2026
 
@@ -18,7 +18,7 @@
 | SAVE-01 | Respaldo sin esquema SQL | La aplicación permite seguir con almacenamiento local | Tras el aviso SQL, la partida continuó y se vio el nivel | Pasa modo local observado |
 | SQL-02 | Guardar, cerrar, reabrir y recuperar campaña en SQL | El estado persiste y se recupera igual | No ejecutada: primero debe aplicarse el esquema en la instancia correcta | Pendiente |
 | REL-01 | Instalación y ejecución en Windows limpio | El ZIP abre sin el SDK del equipo de desarrollo | Paquete de release no validado en máquina limpia | Pendiente |
-| GH-01 | Tag y GitHub Release `v1.0.0` con asset | Release descargable desde GitHub | No publicada desde esta sesión; el repositorio ya muestra un `v1.0.0` previo y hace falta reconciliar el tag con la versión 2D actual | Pendiente |
+| GH-01 | Publicar versión actual con asset en GitHub | Descarga identificable y notas de versión | Se publicó [`v1.0.0-rc1`](https://github.com/deymarjonngutierrezgarcia-star/NEXUS/releases/tag/v1.0.0-rc1) como pre-lanzamiento, con `NEXUS-Windows-v1.0.0-rc1.zip` (14,3 MB, SHA-256 visible en GitHub). El `v1.0.0` previo sigue apuntando al paquete antiguo; la versión estable actual no se publicó | Parcial |
 | VIDEO-01 | Video comercial de 3–5 min | URL disponible en README | Guion temporizado preparado; aún no hay archivo/video ni URL de grabación | Pendiente |
 
 ## Evidencia real incluida
@@ -39,5 +39,5 @@ El bloqueo de SQL se debe resolver en la base/instancia que usa la aplicación: 
 
 **Aceptación académica del prototipo 2D:** la app compila y arranca, ofrece una campaña local y tiene juego, menús y controles observados.
 
-**Release comercial/producción `v1.0.0`: NO APROBADA todavía.** Restan prueba de persistencia SQL de extremo a extremo, prueba de paquete en equipo limpio, video real y publicación de release GitHub. Resolver esos puntos antes de presentar el producto como listo para implementación real.
+**Release comercial/producción `v1.0.0`: NO APROBADA todavía.** Restan prueba de persistencia SQL de extremo a extremo, prueba del paquete en equipo limpio, video real y reconciliar el `v1.0.0` previo con el producto 2D. La pre-release RC1 no se debe presentar como producto estable ni listo para implementación real.
 
