@@ -52,6 +52,9 @@ internal sealed class GameWorld
     public readonly HashSet<Keys> Down = new();
     public ScreenMode Screen = ScreenMode.MainMenu;
     public int RobotIndex, Stage, SelectedStage, MusicIndex=0;
+    public int ProfileId, CampaignId;
+    public string PlayerName="";
+    public string PersistenceStatus="Guardado local activo";
     public bool Muted;
     public float PlayerX=160, PlayerY=480, VY, CameraX, BossX=1840, BossY=458;
     public float SafePlayerX=160, SafePlayerY=540;
@@ -67,6 +70,15 @@ internal sealed class GameWorld
     public RobotSpec Hero => Robots[RobotIndex];
     public string Boss => BossNames[Stage];
     public bool HasCampaign => HasSave;
+    public int PickupMask
+    {
+        get
+        {
+            int mask=0;
+            for(int i=0;i<Pickups.Count&&i<31;i++)if(Pickups[i].Collected)mask|=1<<i;
+            return mask;
+        }
+    }
     public GameWorld() { LoadSave(); }
 
     public void NewGame(int robot,int stage=0)
@@ -77,6 +89,20 @@ internal sealed class GameWorld
     {
         if(!HasSave) return;
         Stage=Math.Clamp(SaveStage,0,2); RobotIndex=Math.Clamp(RobotIndex,0,2); StartStage(); Screen=ScreenMode.Playing;
+    }
+
+    public void RestoreCampaign(NexusSavedCampaign save)
+    {
+        CampaignId=save.CampaignId;ProfileId=save.ProfileId;PlayerName=save.PlayerName;
+        RobotIndex=Math.Clamp(save.RobotIndex,0,Robots.Length-1);Stage=Math.Clamp(save.Stage,0,StageNames.Length-1);SelectedStage=Stage;
+        StartStage();
+        Score=Math.Max(0,save.Score);PlayerHealth=Math.Clamp(save.PlayerHealth,1,Hero.MaxHealth);Energy=Math.Clamp(save.Energy,0,100);
+        Anchors=Math.Clamp(save.Anchors,0,7);Combo=Math.Max(0,save.Combo);BossHealth=Math.Max(0,save.BossHealth);
+        PlayerX=Math.Clamp(save.PlayerX,0,WorldWidth-80);PlayerY=Math.Clamp(save.PlayerY,80,640);CameraX=Math.Clamp(save.CameraX,0,WorldWidth-1280);
+        BossX=Math.Clamp(save.BossX,0,WorldWidth-100);BossDefeated=save.BossDefeated;MusicIndex=Math.Clamp(save.MusicIndex,0,2);Muted=save.Muted;
+        for(int i=0;i<Pickups.Count&&i<31;i++)Pickups[i].Collected=(save.PickupMask&(1<<i))!=0;
+        SafePlayerX=PlayerX;SafePlayerY=PlayerY;VY=0;Grounded=true;HasSave=true;SaveStage=Stage;Screen=ScreenMode.Playing;
+        PersistenceStatus=$"Campaña SQL {CampaignId} · {PlayerName}";
     }
     public void StartStage()
     {
@@ -196,8 +222,10 @@ internal sealed class Pickup(float x,float y,PickupKind kind)
 internal sealed class NexusMainForm : Form
 {
     private readonly GameWorld game=new();
+    private readonly NexusSqlPersistence sql=new();
     private readonly NexusMusic music=new();
     private int playingMusicIndex=-1;
+    private DateTime lastSqlSaveUtc=DateTime.MinValue;
     private readonly System.Windows.Forms.Timer timer=new(){Interval=16};
     private DateTime lastFrame=DateTime.UtcNow;
     private readonly Random random=new(73);
@@ -213,14 +241,87 @@ internal sealed class NexusMainForm : Form
         this.Text="NEXUS: EL UMBRAL DE FUEGO";MinimumSize=new Size(1000,680);Size=new Size(1440,900);StartPosition=FormStartPosition.CenterScreen;
         BackColor=Color.FromArgb(5,12,21);DoubleBuffered=true;KeyPreview=true;
         for(int i=0;i<150;i++)motes.Add((random.Next(1280),random.Next(720),random.Next(1,4),random.Next(5,24)));
-        timer.Tick+=(_,_)=>{DateTime now=DateTime.UtcNow;float dt=(float)(now-lastFrame).TotalSeconds;lastFrame=now;game.Tick(dt);UpdateMusic();Invalidate();};timer.Start();
+        timer.Tick+=(_,_)=>{DateTime now=DateTime.UtcNow;float dt=(float)(now-lastFrame).TotalSeconds;lastFrame=now;game.Tick(dt);PersistCampaignIfDue(now);UpdateMusic();Invalidate();};timer.Start();
         KeyDown+=OnGameKeyDown;KeyUp+=(_,e)=>game.Down.Remove(e.KeyCode);MouseMove+=OnGameMouseMove;
         Deactivate+=(_,_)=>
         {
             game.Down.Clear();
             if(game.Screen==ScreenMode.Playing)game.Screen=ScreenMode.Paused;
         };
-        FormClosing+=(_,_)=>{game.Save();timer.Stop();music.Dispose();};
+        FormClosing+=(_,_)=>{if(game.CampaignId>0)SaveCampaignToSql();game.Save();timer.Stop();music.Dispose();};
+    }
+
+    private void StartCampaign(int robot,int stage=0)
+    {
+        using var profileDialog=new NexusProfileDialog();
+        if(profileDialog.ShowDialog(this)!=DialogResult.OK)return;
+        try
+        {
+            int profileId=sql.GetOrCreateProfile(profileDialog.PlayerName);
+            (int musicIndex,bool muted)=sql.GetSettings(profileId);
+            game.ProfileId=profileId;game.PlayerName=profileDialog.PlayerName;game.CampaignId=0;
+            game.MusicIndex=musicIndex;game.Muted=muted;game.NewGame(robot,stage);
+            game.CampaignId=sql.CreateCampaign(profileId,game.RobotIndex,game);
+            game.PersistenceStatus=$"SQL conectado · campaña {game.CampaignId}";lastSqlSaveUtc=DateTime.UtcNow;
+        }
+        catch(Exception ex)
+        {
+            game.ProfileId=0;game.CampaignId=0;game.PlayerName=profileDialog.PlayerName;
+            game.NewGame(robot,stage);game.PersistenceStatus="SQL no disponible · guardado local";
+            MessageBox.Show(this,"No se pudo conectar o guardar en SQL Server. La partida se iniciará y seguirá guardándose localmente.\n\nRevisa sql/01_crear_base.sql, sql/02_crear_tablas.sql y la variable NEXUS_SQLSERVER.\n\nDetalle: "+ex.Message,"NEXUS | Persistencia",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+        }
+        Invalidate();
+    }
+
+    private void OpenSavedCampaigns()
+    {
+        try
+        {
+            using var dialog=new NexusSavedGamesDialog(sql);
+            if(dialog.ShowDialog(this)==DialogResult.OK&&dialog.SelectedCampaign is NexusSavedCampaign save)
+            {game.RestoreCampaign(save);lastSqlSaveUtc=DateTime.UtcNow;}
+            else if(!dialog.HasCampaigns&&game.HasCampaign)
+            {game.ContinueGame();MessageBox.Show(this,"No hay campañas SQL disponibles. Se abrió el último avance local, que solo conserva zona y robot.","NEXUS",MessageBoxButtons.OK,MessageBoxIcon.Information);}
+            else if(!dialog.HasCampaigns)MessageBox.Show(this,"Todavía no hay campañas guardadas. Elige Nueva campaña para crear la primera.","NEXUS",MessageBoxButtons.OK,MessageBoxIcon.Information);
+        }
+        catch(Exception ex)
+        {
+            if(game.HasCampaign)
+            {
+                game.ContinueGame();game.PersistenceStatus="SQL no disponible · guardado local";
+                MessageBox.Show(this,"No se pudo leer NexusDB. Se abrió el último avance local. Para habilitar el guardado SQL, ejecuta los scripts de la carpeta sql.\n\nDetalle: "+ex.Message,"NEXUS | Persistencia",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            }
+            else MessageBox.Show(this,"No se pudo abrir la lista de campañas. Ejecuta primero los scripts de la carpeta sql y revisa NEXUS_SQLSERVER.\n\nDetalle: "+ex.Message,"NEXUS | Persistencia",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+        }
+        Invalidate();
+    }
+
+    private void PersistCampaignIfDue(DateTime now)
+    {
+        if(game.CampaignId>0&&game.Screen==ScreenMode.Playing&&(now-lastSqlSaveUtc).TotalSeconds>=12)SaveCampaignToSql();
+    }
+
+    private void SaveCampaignToSql(string? eventType=null,bool notify=false)
+    {
+        if(game.CampaignId<=0)return;
+        try
+        {
+            sql.SaveCampaign(game,eventType);lastSqlSaveUtc=DateTime.UtcNow;
+            game.PersistenceStatus=$"SQL guardado · {DateTime.Now:HH:mm:ss}";
+        }
+        catch(Exception ex)
+        {
+            lastSqlSaveUtc=DateTime.UtcNow;
+            game.PersistenceStatus="Error SQL · avance local conservado";
+            if(notify)MessageBox.Show(this,"La partida se conservó localmente, pero no se pudo actualizar NexusDB.\n\n"+ex.Message,"NEXUS | Guardado",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+        }
+    }
+
+    private void SaveSettingsToSql()
+    {
+        if(game.ProfileId<=0)return;
+        try{sql.SaveSettings(game.ProfileId,game.MusicIndex,game.Muted);}
+        catch(Exception ex){game.PersistenceStatus="No se guardaron los ajustes en SQL";MessageBox.Show(this,"No se pudo guardar la música en NexusDB.\n\n"+ex.Message,"NEXUS | Ajustes",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
     }
 
     private void UpdateMusic()
@@ -243,12 +344,13 @@ internal sealed class NexusMainForm : Form
 
     private void OnGameKeyDown(object? sender,KeyEventArgs e)
     {
+        if(e.KeyCode==Keys.F5){SaveCampaignToSql("Guardado manual",true);game.Save();e.SuppressKeyPress=true;return;}
         if(e.KeyCode==Keys.Escape){if(game.Screen==ScreenMode.Playing)game.Screen=ScreenMode.Paused;else if(game.Screen==ScreenMode.Paused)game.Screen=ScreenMode.Playing;else if(game.Screen==ScreenMode.Settings)game.Screen=settingsReturnToPause?ScreenMode.Paused:ScreenMode.MainMenu;else if(game.Screen!=ScreenMode.MainMenu)game.Screen=ScreenMode.MainMenu;Invalidate();return;}
         if(e.KeyCode==Keys.Enter)
         {
             if(game.Screen==ScreenMode.MainMenu){game.Screen=ScreenMode.RobotSelect;}
-            else if(game.Screen==ScreenMode.RobotSelect)game.NewGame(game.RobotIndex);
-            else if(game.Screen==ScreenMode.OperationMap)game.NewGame(game.RobotIndex,game.SelectedStage);
+            else if(game.Screen==ScreenMode.RobotSelect)StartCampaign(game.RobotIndex);
+            else if(game.Screen==ScreenMode.OperationMap)StartCampaign(game.RobotIndex,game.SelectedStage);
             else if(game.Screen==ScreenMode.Paused)game.Screen=ScreenMode.Playing;
             else if(game.Screen==ScreenMode.Victory||game.Screen==ScreenMode.Defeat)game.Screen=ScreenMode.MainMenu;
         }
@@ -346,9 +448,10 @@ internal sealed class NexusMainForm : Form
         DrawRobot(g,603,532,.52f,0,DateTime.Now.TimeOfDay.TotalSeconds+.8,true);
         Panel(g,new RectangleF(38,174,374,492));
         DrawText(g,"ALERTA NEXUS",59,195,14,Color.FromArgb(255,136,74),true);DrawText(g,"Tres portales se han abierto.",59,221,17,Color.FromArgb(201,217,224));
-        string[] names={"NUEVA CAMPAÑA","CONTINUAR","HANGAR / ELEGIR ROBOT","BESTIARIO KAIJU","MAPA DE OPERACIONES","CONTROLES","AJUSTES / MÚSICA","CRÉDITOS"};
+        string[] names={"NUEVA CAMPAÑA","PARTIDAS GUARDADAS","HANGAR / ELEGIR ROBOT","BESTIARIO KAIJU","MAPA DE OPERACIONES","CONTROLES","AJUSTES / MÚSICA","CRÉDITOS"};
         menuButtons=new RectangleF[names.Length];
-        for(int i=0;i<names.Length;i++){RectangleF r=new(58,262+i*48,334,40);menuButtons[i]=r;Button(g,r,names[i],i==hoveredMenu||i==0,i!=1||game.HasCampaign);}
+        for(int i=0;i<names.Length;i++){RectangleF r=new(58,262+i*48,334,40);menuButtons[i]=r;Button(g,r,names[i],i==hoveredMenu||i==0,true);}
+        DrawText(g,game.PersistenceStatus,842,82,12,game.PersistenceStatus.Contains("Error",StringComparison.OrdinalIgnoreCase)||game.PersistenceStatus.Contains("no disponible",StringComparison.OrdinalIgnoreCase)?Color.FromArgb(255,148,98):Color.FromArgb(105,212,222),true);
         DrawCallout(g,440,586,"OBJETIVO ACTUAL",game.Stage<3?game.Objectives[game.Stage]:"DEFENDER EL BASTIÓN");
         DrawText(g,"WASD / FLECHAS: MOVER     ESPACIO: SALTAR     J: ATACAR",446,651,13,Color.FromArgb(113,190,203),true);
         DrawText(g,"© NEXUS  //  PROTOTIPO 2D C#",56,691,12,Color.FromArgb(97,139,155));
@@ -644,31 +747,31 @@ internal sealed class NexusMainForm : Form
         if(game.Screen==ScreenMode.MainMenu)
         {
             for(int i=0;i<menuButtons.Length;i++)if(menuButtons[i].Contains(x,y))
-            {switch(i){case 0:game.Screen=ScreenMode.RobotSelect;break;case 1:game.ContinueGame();break;case 2:game.Screen=ScreenMode.RobotSelect;break;case 3:game.Screen=ScreenMode.Bestiary;break;case 4:game.SelectedStage=game.Stage;game.Screen=ScreenMode.OperationMap;break;case 5:game.Screen=ScreenMode.Controls;break;case 6:settingsReturnToPause=false;game.Screen=ScreenMode.Settings;break;case 7:game.Screen=ScreenMode.Credits;break;}break;}
+            {switch(i){case 0:game.Screen=ScreenMode.RobotSelect;break;case 1:OpenSavedCampaigns();break;case 2:game.Screen=ScreenMode.RobotSelect;break;case 3:game.Screen=ScreenMode.Bestiary;break;case 4:game.SelectedStage=game.Stage;game.Screen=ScreenMode.OperationMap;break;case 5:game.Screen=ScreenMode.Controls;break;case 6:settingsReturnToPause=false;game.Screen=ScreenMode.Settings;break;case 7:game.Screen=ScreenMode.Credits;break;}break;}
         }
         else if(game.Screen==ScreenMode.RobotSelect)
         {
             for(int i=0;i<robotCards.Length;i++)if(robotCards[i].Contains(x,y)){game.RobotIndex=i;break;}
-            if(new RectangleF(650,615,225,54).Contains(x,y))game.NewGame(game.RobotIndex);
+            if(new RectangleF(650,615,225,54).Contains(x,y))StartCampaign(game.RobotIndex);
             if(new RectangleF(405,615,225,54).Contains(x,y))game.Screen=ScreenMode.MainMenu;
         }
         else if(game.Screen==ScreenMode.Settings)
         {
-            for(int i=0;i<musicCards.Length;i++)if(musicCards[i].Contains(x,y))game.MusicIndex=i;
-            if(new RectangleF(282,519,230,50).Contains(x,y))game.Muted=!game.Muted;
+            for(int i=0;i<musicCards.Length;i++)if(musicCards[i].Contains(x,y)){game.MusicIndex=i;SaveSettingsToSql();}
+            if(new RectangleF(282,519,230,50).Contains(x,y)){game.Muted=!game.Muted;SaveSettingsToSql();}
             if(new RectangleF(770,579,228,48).Contains(x,y))game.Screen=settingsReturnToPause?ScreenMode.Paused:ScreenMode.MainMenu;
         }
         else if(game.Screen==ScreenMode.OperationMap)
         {
             for(int i=0;i<3;i++)if(new RectangleF(70+i*390,145,350,423).Contains(x,y)){game.SelectedStage=i;break;}
-            if(new RectangleF(642,606,250,52).Contains(x,y))game.NewGame(game.RobotIndex,game.SelectedStage);
+            if(new RectangleF(642,606,250,52).Contains(x,y))StartCampaign(game.RobotIndex,game.SelectedStage);
             if(new RectangleF(398,606,220,52).Contains(x,y))game.Screen=ScreenMode.MainMenu;
         }
         else if(game.Screen==ScreenMode.Paused)
         {
             if(new RectangleF(487,279,306,48).Contains(x,y))game.Screen=ScreenMode.Playing;
             else if(new RectangleF(487,344,306,48).Contains(x,y)){settingsReturnToPause=true;game.Screen=ScreenMode.Settings;}
-            else if(new RectangleF(487,409,306,48).Contains(x,y)){game.Screen=ScreenMode.MainMenu;game.Save();}
+            else if(new RectangleF(487,409,306,48).Contains(x,y)){SaveCampaignToSql("Salida al menú",true);game.Screen=ScreenMode.MainMenu;game.Save();}
         }
         else if(game.Screen==ScreenMode.Bestiary||game.Screen==ScreenMode.Controls)
         {if(new RectangleF(526,584,228,48).Contains(x,y))game.Screen=ScreenMode.MainMenu;}
@@ -734,3 +837,4 @@ internal static class GraphicsExtensions
         float d=radius*2;GraphicsPath p=new();p.AddArc(r.X,r.Y,d,d,180,90);p.AddArc(r.Right-d,r.Y,d,d,270,90);p.AddArc(r.Right-d,r.Bottom-d,d,d,0,90);p.AddArc(r.X,r.Bottom-d,d,d,90,90);p.CloseFigure();return p;
     }
 }
+
